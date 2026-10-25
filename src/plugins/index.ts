@@ -3,6 +3,7 @@ import { nestedDocsPlugin } from '@payloadcms/plugin-nested-docs'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { searchPlugin } from '@payloadcms/plugin-search'
+import { s3Storage } from '@payloadcms/storage-s3'
 import { Plugin } from 'payload'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
@@ -78,6 +79,28 @@ export const plugins: Plugin[] = [
           return field
         })
       },
+    },
+  }),
+  s3Storage({
+    collections: {
+      media: {
+        disableLocalStorage: true,
+        generateFileURL: ({ filename, prefix }) => {
+          // Use Payload's API endpoint instead of direct storage URL
+          // Payload handles authentication to the storage bucket
+          return `/api/media/file/${prefix ? `${prefix}/` : ''}${filename}`
+        },
+      },
+    },
+    bucket: process.env.S3_BUCKET as string,
+    config: {
+      credentials: {
+        accessKeyId: process.env.S3_ACCESS_KEY_ID as string,
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY as string,
+      },
+      region: process.env.S3_REGION,
+      endpoint: process.env.S3_ENDPOINT,
+      forcePathStyle: true,
     },
   }),
   searchPlugin({
