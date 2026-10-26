@@ -21,6 +21,8 @@ import {
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 import { GalleryBlock } from '@/blocks/galleryBlocks/config'
+import { CardGridBlock } from '@/blocks/CardGrid/config'
+import { teamGridBlock } from '@/blocks/TeamGridBlock/config'
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
@@ -73,7 +75,16 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, GalleryBlock, MediaBlock, Archive, FormBlock],
+              blocks: [
+                CallToAction,
+                Content,
+                GalleryBlock,
+                CardGridBlock,
+                teamGridBlock,
+                MediaBlock,
+                Archive,
+                FormBlock,
+              ],
               required: true,
               admin: {
                 initCollapsed: true,

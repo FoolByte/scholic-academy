@@ -201,7 +201,16 @@ export interface Page {
       | null;
     media?: (number | null) | Media;
   };
-  layout: (CallToActionBlock | ContentBlock | GalleryBlock | MediaBlock | ArchiveBlock | FormBlock)[];
+  layout: (
+    | CallToActionBlock
+    | ContentBlock
+    | GalleryBlock
+    | CardGridBlock
+    | TeamGridBlock
+    | MediaBlock
+    | ArchiveBlock
+    | FormBlock
+  )[];
   meta?: {
     title?: string | null;
     /**
@@ -556,6 +565,48 @@ export interface GalleryBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'galleryBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardGridBlock".
+ */
+export interface CardGridBlock {
+  cards?:
+    | {
+        /**
+         * Pilih ikon yang mewakili kartu ini.
+         */
+        icon?: ('graduation-cap' | 'terminal' | 'handshake' | 'monitor') | null;
+        title: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cardGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamGridBlock".
+ */
+export interface TeamGridBlock {
+  eyebrow?: string | null;
+  title: string;
+  subtitle?: string | null;
+  team?:
+    | {
+        image: number | Media;
+        badge?: string | null;
+        name: string;
+        qualifications?: string | null;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'teamGridBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1098,6 +1149,8 @@ export interface PagesSelect<T extends boolean = true> {
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         galleryBlock?: T | GalleryBlockSelect<T>;
+        cardGrid?: T | CardGridBlockSelect<T>;
+        teamGridBlock?: T | TeamGridBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
@@ -1177,6 +1230,43 @@ export interface GalleryBlockSelect<T extends boolean = true> {
         image?: T;
         category?: T;
         title?: T;
+        description?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardGridBlock_select".
+ */
+export interface CardGridBlockSelect<T extends boolean = true> {
+  cards?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamGridBlock_select".
+ */
+export interface TeamGridBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  subtitle?: T;
+  team?:
+    | T
+    | {
+        image?: T;
+        badge?: T;
+        name?: T;
+        qualifications?: T;
         description?: T;
         id?: T;
       };

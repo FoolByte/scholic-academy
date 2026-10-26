@@ -1,6 +1,5 @@
 import clsx from 'clsx'
-import React from 'react'
-
+const logo = '/favicon.svg'
 interface Props {
   className?: string
   loading?: 'lazy' | 'eager'
@@ -16,14 +15,14 @@ export const Logo = (props: Props) => {
   return (
     /* eslint-disable @next/next/no-img-element */
     <img
-      alt="Payload Logo"
+      alt="Site logo"
       width={193}
       height={34}
       loading={loading}
       fetchPriority={priority}
       decoding="async"
       className={clsx('max-w-[9.375rem] w-full h-[34px]', className)}
-      src="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-logo-light.svg"
+      src={logo}
     />
   )
 }
