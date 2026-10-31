@@ -10,6 +10,8 @@ import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { GalleryBlock } from './galleryBlocks/Component'
 import { CardGridBlock } from './CardGrid/Component'
 import { TeamGridBlock } from './TeamGridBlock/Component'
+import { BentoGridBlock } from './BentoGridBlock/Component'
+import { BlockAnimationWrapper } from './BlockAnimationWrapper'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -20,6 +22,7 @@ const blockComponents = {
   galleryBlock: GalleryBlock,
   cardGrid: CardGridBlock,
   teamGridBlock: TeamGridBlock,
+  bentoGridBlock: BentoGridBlock,
 }
 
 export const RenderBlocks: React.FC<{
@@ -40,10 +43,10 @@ export const RenderBlocks: React.FC<{
 
             if (Block) {
               return (
-                <div className="mt-6" key={index}>
+                <BlockAnimationWrapper key={index} index={index}>
                   {/* @ts-expect-error there may be some mismatch between the expected types here */}
                   <Block {...block} disableInnerContainer />
-                </div>
+                </BlockAnimationWrapper>
               )
             }
           }

@@ -23,6 +23,7 @@ import {
 import { GalleryBlock } from '@/blocks/galleryBlocks/config'
 import { CardGridBlock } from '@/blocks/CardGrid/config'
 import { teamGridBlock } from '@/blocks/TeamGridBlock/config'
+import { bentoGridBlock } from '@/blocks/BentoGridBlock/config'
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
@@ -81,6 +82,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 GalleryBlock,
                 CardGridBlock,
                 teamGridBlock,
+                bentoGridBlock,
                 MediaBlock,
                 Archive,
                 FormBlock,

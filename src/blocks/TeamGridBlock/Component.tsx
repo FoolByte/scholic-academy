@@ -3,6 +3,7 @@ import type { TeamGridBlock as TeamGridBlockProps } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 import { Media } from '@/components/Media'
 import { Heading } from '@/components/ui/heading'
+import { BadgeTransparent } from '@/components/ui/customs/badge-transparant'
 
 type Props = TeamGridBlockProps & {
   className?: string
@@ -53,11 +54,7 @@ export const TeamGridBlock: React.FC<Props> = ({
             )}
 
             {/* Badge */}
-            {member.badge && (
-              <span className="absolute left-4 top-4 z-20 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
-                {member.badge}
-              </span>
-            )}
+            {member.badge && <BadgeTransparent text={member.badge} size="sm" />}
 
             <div
               className={cn(

@@ -10,20 +10,55 @@ export const Footer: GlobalConfig = {
   },
   fields: [
     {
-      name: 'navItems',
-      type: 'array',
+      name: 'logo',
+      type: 'upload',
+      relationTo: 'media', // Sesuaikan dengan nama collection media Anda
+      required: false,
+    },
+    {
+      name: 'schoolInfo',
+      type: 'group',
       fields: [
-        link({
-          appearances: false,
-        }),
+        { name: 'name', type: 'text', required: true },
+        { name: 'description', type: 'textarea' },
+        { name: 'accreditation', type: 'text' },
       ],
+    },
+    {
+      name: 'navigation',
+      type: 'array',
+      fields: [link({ appearances: false })],
       maxRows: 6,
-      admin: {
-        initCollapsed: true,
-        components: {
-          RowLabel: '@/Footer/RowLabel#RowLabel',
+    },
+    {
+      name: 'contactInfo',
+      type: 'group',
+      fields: [
+        { name: 'address', type: 'textarea' },
+        { name: 'email', type: 'email' },
+        { name: 'phone', type: 'text' },
+      ],
+    },
+    {
+      name: 'communication',
+      type: 'group',
+      fields: [
+        { name: 'description', type: 'textarea' },
+        { name: 'whatsappLabel', type: 'text', defaultValue: 'Hubungi Via WhatsApp' },
+        { name: 'whatsappUrl', type: 'text' },
+      ],
+    },
+    {
+      name: 'bottomBar',
+      type: 'group',
+      fields: [
+        { name: 'copyright', type: 'text' },
+        {
+          name: 'legalLinks',
+          type: 'array',
+          fields: [link({ appearances: false })],
         },
-      },
+      ],
     },
   ],
   hooks: {

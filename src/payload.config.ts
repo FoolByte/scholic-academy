@@ -60,6 +60,8 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
+      connectionTimeoutMillis: 20_000,
+      idleTimeoutMillis: 30_000,
     },
   }),
   collections: [Pages, Posts, Media, Categories, Users],

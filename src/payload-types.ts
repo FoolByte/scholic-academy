@@ -207,6 +207,7 @@ export interface Page {
     | GalleryBlock
     | CardGridBlock
     | TeamGridBlock
+    | BentoGridBlock
     | MediaBlock
     | ArchiveBlock
     | FormBlock
@@ -576,7 +577,31 @@ export interface CardGridBlock {
         /**
          * Pilih ikon yang mewakili kartu ini.
          */
-        icon?: ('graduation-cap' | 'terminal' | 'handshake' | 'monitor') | null;
+        icon?:
+          | (
+              | 'graduation-cap'
+              | 'terminal'
+              | 'handshake'
+              | 'monitor'
+              | 'code'
+              | 'cpu'
+              | 'users'
+              | 'book-open'
+              | 'rocket'
+              | 'shield-check'
+              | 'globe'
+              | 'lightbulb'
+              | 'layers'
+              | 'settings'
+              | 'star'
+              | 'heart'
+              | 'bot'
+              | 'wifi'
+              | 'trophy'
+              | 'microscope'
+              | 'palette'
+            )
+          | null;
         title: string;
         description?: string | null;
         id?: string | null;
@@ -607,6 +632,98 @@ export interface TeamGridBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'teamGridBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BentoGridBlock".
+ */
+export interface BentoGridBlock {
+  eyebrow?: string | null;
+  title: string;
+  subtitle?: string | null;
+  /**
+   * Aktifkan jika ada ruang kosong di grid. Catatan: urutan visual bisa berbeda dari urutan di admin.
+   */
+  denseFlow?: boolean | null;
+  /**
+   * Urutan card = urutan penempatan di grid (kiri ke kanan, atas ke bawah). Grid total 12 kolom.
+   */
+  cards?:
+    | {
+        type?: ('image' | 'list' | 'item') | null;
+        colSpan?: ('3' | '4' | '5' | '6' | '7' | '8' | '9' | '12') | null;
+        rowSpan?: ('1' | '2' | '3' | '4') | null;
+        image?: (number | null) | Media;
+        /**
+         * "Isi sisa tinggi" cocok untuk card yang rowSpan-nya lebih besar.
+         */
+        imageAspect?: ('landscape' | 'video' | 'wide' | 'square' | 'fill') | null;
+        icon?:
+          | (
+              | 'graduation-cap'
+              | 'terminal'
+              | 'handshake'
+              | 'monitor'
+              | 'code'
+              | 'cpu'
+              | 'users'
+              | 'book-open'
+              | 'rocket'
+              | 'shield-check'
+              | 'globe'
+              | 'lightbulb'
+              | 'layers'
+              | 'settings'
+              | 'star'
+              | 'heart'
+              | 'bot'
+              | 'wifi'
+              | 'trophy'
+              | 'microscope'
+              | 'palette'
+            )
+          | null;
+        title?: string | null;
+        description?: string | null;
+        listTitle?: string | null;
+        items?:
+          | {
+              icon?:
+                | (
+                    | 'graduation-cap'
+                    | 'terminal'
+                    | 'handshake'
+                    | 'monitor'
+                    | 'code'
+                    | 'cpu'
+                    | 'users'
+                    | 'book-open'
+                    | 'rocket'
+                    | 'shield-check'
+                    | 'globe'
+                    | 'lightbulb'
+                    | 'layers'
+                    | 'settings'
+                    | 'star'
+                    | 'heart'
+                    | 'bot'
+                    | 'wifi'
+                    | 'trophy'
+                    | 'microscope'
+                    | 'palette'
+                  )
+                | null;
+              title: string;
+              description?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'bentoGridBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1151,6 +1268,7 @@ export interface PagesSelect<T extends boolean = true> {
         galleryBlock?: T | GalleryBlockSelect<T>;
         cardGrid?: T | CardGridBlockSelect<T>;
         teamGridBlock?: T | TeamGridBlockSelect<T>;
+        bentoGridBlock?: T | BentoGridBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
@@ -1268,6 +1386,40 @@ export interface TeamGridBlockSelect<T extends boolean = true> {
         name?: T;
         qualifications?: T;
         description?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BentoGridBlock_select".
+ */
+export interface BentoGridBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  subtitle?: T;
+  denseFlow?: T;
+  cards?:
+    | T
+    | {
+        type?: T;
+        colSpan?: T;
+        rowSpan?: T;
+        image?: T;
+        imageAspect?: T;
+        icon?: T;
+        title?: T;
+        description?: T;
+        listTitle?: T;
+        items?:
+          | T
+          | {
+              icon?: T;
+              title?: T;
+              description?: T;
+              id?: T;
+            };
         id?: T;
       };
   id?: T;
@@ -1787,7 +1939,13 @@ export interface Header {
  */
 export interface Footer {
   id: number;
-  navItems?:
+  logo?: (number | null) | Media;
+  schoolInfo: {
+    name: string;
+    description?: string | null;
+    accreditation?: string | null;
+  };
+  navigation?:
     | {
         link: {
           type?: ('reference' | 'custom') | null;
@@ -1807,6 +1965,39 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  contactInfo?: {
+    address?: string | null;
+    email?: string | null;
+    phone?: string | null;
+  };
+  communication?: {
+    description?: string | null;
+    whatsappLabel?: string | null;
+    whatsappUrl?: string | null;
+  };
+  bottomBar?: {
+    copyright?: string | null;
+    legalLinks?:
+      | {
+          link: {
+            type?: ('reference' | 'custom') | null;
+            newTab?: boolean | null;
+            reference?:
+              | ({
+                  relationTo: 'pages';
+                  value: number | Page;
+                } | null)
+              | ({
+                  relationTo: 'posts';
+                  value: number | Post;
+                } | null);
+            url?: string | null;
+            label: string;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1838,7 +2029,15 @@ export interface HeaderSelect<T extends boolean = true> {
  * via the `definition` "footer_select".
  */
 export interface FooterSelect<T extends boolean = true> {
-  navItems?:
+  logo?: T;
+  schoolInfo?:
+    | T
+    | {
+        name?: T;
+        description?: T;
+        accreditation?: T;
+      };
+  navigation?:
     | T
     | {
         link?:
@@ -1851,6 +2050,39 @@ export interface FooterSelect<T extends boolean = true> {
               label?: T;
             };
         id?: T;
+      };
+  contactInfo?:
+    | T
+    | {
+        address?: T;
+        email?: T;
+        phone?: T;
+      };
+  communication?:
+    | T
+    | {
+        description?: T;
+        whatsappLabel?: T;
+        whatsappUrl?: T;
+      };
+  bottomBar?:
+    | T
+    | {
+        copyright?: T;
+        legalLinks?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;

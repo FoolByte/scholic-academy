@@ -4,6 +4,8 @@ import React, { useState } from 'react'
 import { cn } from '@/utilities/ui'
 import type { GalleryBlock as GalleryBlockProps } from '@/payload-types'
 import { Media } from '../../components/Media'
+import { BadgeTransparent } from '@/components/ui/customs/badge-transparant'
+import { StaggerContainer, StaggerItem } from '@/components/animations'
 
 type Props = GalleryBlockProps & {
   className?: string
@@ -90,13 +92,17 @@ export const GalleryBlock: React.FC<Props> = (props) => {
       )}
 
       {/* GALLERY BENTO GRID */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-60 gap-4">
+      <StaggerContainer
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-60 gap-4"
+        staggerDelay={0.1}
+        initialDelay={0.2}
+      >
         {filteredItems?.map((item, index) => {
           const { image, category, title, description, id } = item
           const { span, featured: isLarge } = getLayout(index, filteredItems.length, isFiltered)
 
           return (
-            <article
+            <StaggerItem
               key={id || index}
               className={cn(
                 'group relative overflow-hidden rounded-3xl bg-muted shadow-sm',
@@ -123,14 +129,7 @@ export const GalleryBlock: React.FC<Props> = (props) => {
               />
 
               {/* Badge Kategori */}
-              {category && (
-                <div
-                  className="absolute top-4 left-4 flex items-center gap-2 rounded-full border border-white/30 bg-black/55
-                px-3 py-1.5 text-xs font-medium text-white shadow-lg backdrop-blur-md z-10"
-                >
-                  {category}
-                </div>
-              )}
+              {category && <BadgeTransparent text={category} />}
 
               {/* Nomor Urut */}
               <span
@@ -169,10 +168,10 @@ export const GalleryBlock: React.FC<Props> = (props) => {
                 {/* Garis Aksen Bawah */}
                 <div className="mt-4 h-0.5 w-8 rounded-full bg-white/60 transition-all duration-500 group-hover:w-20" />
               </div>
-            </article>
+            </StaggerItem>
           )
         })}
-      </div>
+      </StaggerContainer>
     </div>
   )
 }

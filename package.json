@@ -1,5 +1,5 @@
 {
-  "name": "pool",
+  "name": "School Website Cms",
   "version": "1.0.0",
   "description": "Website template for Payload",
   "license": "MIT",
@@ -45,6 +45,7 @@
     "clsx": "^2.1.1",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
+    "framer-motion": "^14.7.1",
     "geist": "^1.3.0",
     "graphql": "^16.8.2",
     "lucide-react": "0.563.0",

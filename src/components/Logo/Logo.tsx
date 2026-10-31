@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-const logo = '/favicon.svg'
+const logo = '/logo.svg'
 interface Props {
   className?: string
   loading?: 'lazy' | 'eager'
@@ -21,7 +21,7 @@ export const Logo = (props: Props) => {
       loading={loading}
       fetchPriority={priority}
       decoding="async"
-      className={clsx('max-w-[9.375rem] w-full h-[34px]', className)}
+      className={clsx('w-fit h-8 md:h-10', className)}
       src={logo}
     />
   )
