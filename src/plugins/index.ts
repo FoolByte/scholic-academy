@@ -86,9 +86,8 @@ export const plugins: Plugin[] = [
       media: {
         disableLocalStorage: true,
         generateFileURL: ({ filename, prefix }) => {
-          // Use Payload's API endpoint instead of direct storage URL
-          // Payload handles authentication to the storage bucket
-          return `/api/media/file/${prefix ? `${prefix}/` : ''}${filename}`
+          const encodedFilename = encodeURIComponent(filename)
+          return `/api/media/file/${prefix ? `${prefix}/` : ''}${encodedFilename}`
         },
       },
     },
@@ -98,7 +97,7 @@ export const plugins: Plugin[] = [
         accessKeyId: process.env.S3_ACCESS_KEY_ID as string,
         secretAccessKey: process.env.S3_SECRET_ACCESS_KEY as string,
       },
-      region: process.env.S3_REGION,
+      region: process.env.S3_REGION || 'us-east-1',
       endpoint: process.env.S3_ENDPOINT,
       forcePathStyle: true,
     },

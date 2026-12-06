@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
 
 import {
   FixedToolbarFeature,
@@ -6,13 +6,25 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 import path from 'path'
-import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
 
-const filename = fileURLToPath(import.meta.url)
-const dirname = path.dirname(filename)
+const sanitizeFilenameHook: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+  if ((operation === 'create' || operation === 'update') && req.file) {
+    const parsed = path.parse(req.file.name)
+    const cleanName = parsed.name
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+
+    const ext = parsed.ext.toLowerCase() || '.webp'
+    req.file.name = `${cleanName || 'file'}-${Date.now()}${ext}`
+  }
+
+  return args
+}
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -23,11 +35,13 @@ export const Media: CollectionConfig = {
     read: anyone,
     update: authenticated,
   },
+  hooks: {
+    beforeOperation: [sanitizeFilenameHook],
+  },
   fields: [
     {
       name: 'alt',
       type: 'text',
-      //required: true,
     },
     {
       name: 'caption',
@@ -40,8 +54,6 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload
-    staticDir: path.resolve(dirname, '../../public/media'),
     disableLocalStorage: true,
     adminThumbnail: 'thumbnail',
     focalPoint: true,

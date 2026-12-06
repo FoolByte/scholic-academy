@@ -1,18 +1,16 @@
 import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3'
 import { NextRequest, NextResponse } from 'next/server'
 
-// Initialize S3 client
 const s3Client = new S3Client({
   credentials: {
     accessKeyId: process.env.S3_ACCESS_KEY_ID as string,
     secretAccessKey: process.env.S3_SECRET_ACCESS_KEY as string,
   },
-  region: process.env.S3_REGION,
+  region: process.env.S3_REGION || 'us-east-1',
   endpoint: process.env.S3_ENDPOINT,
   forcePathStyle: true,
 })
 
-// Helper to determine content type from filename
 function getContentType(filename: string): string {
   const ext = filename.toLowerCase().split('.').pop()
   const mimeTypes: Record<string, string> = {
@@ -29,55 +27,65 @@ function getContentType(filename: string): string {
   return mimeTypes[ext || ''] || 'application/octet-stream'
 }
 
+async function fetchFromS3(bucket: string, key: string) {
+  const command = new GetObjectCommand({
+    Bucket: bucket,
+    Key: key,
+  })
+  return s3Client.send(command)
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ file: string[] }> },
 ): Promise<NextResponse> {
   try {
     const { file } = await params
-    const filename = file.join('/')
+    const rawPath = file.map((segment) => decodeURIComponent(segment)).join('/')
 
-    if (!filename) {
+    if (!rawPath) {
       return new NextResponse('File not found', { status: 404 })
     }
 
     const bucket = process.env.S3_BUCKET as string
+    let response
+    let resolvedKey = rawPath
 
-    // Fetch the file from S3
-    const command = new GetObjectCommand({
-      Bucket: bucket,
-      Key: filename,
-    })
-
-    const response = await s3Client.send(command)
+    try {
+      response = await fetchFromS3(bucket, resolvedKey)
+    } catch (err: any) {
+      // Fallback jika URL lama kehilangan ekstensi .webp di database
+      if (
+        (err?.name === 'NoSuchKey' || err?.$metadata?.httpStatusCode === 404) &&
+        !rawPath.includes('.')
+      ) {
+        resolvedKey = `${rawPath}.webp`
+        response = await fetchFromS3(bucket, resolvedKey)
+      } else {
+        throw err
+      }
+    }
 
     if (!response.Body) {
       return new NextResponse('File not found', { status: 404 })
     }
 
-    // Convert the stream to buffer
-    const chunks: Uint8Array[] = []
-    for await (const chunk of response.Body as any) {
-      chunks.push(chunk)
-    }
-    const buffer = Buffer.concat(chunks)
+    const byteArray = await response.Body.transformToByteArray()
 
-    // Return the file with proper headers
-    return new NextResponse(buffer, {
+    return new NextResponse(Buffer.from(byteArray), {
       headers: {
-        'Content-Type': response.ContentType || getContentType(filename),
-        'Content-Length': String(buffer.length),
+        'Content-Type': response.ContentType || getContentType(resolvedKey),
+        'Content-Length': String(byteArray.byteLength),
         'Cache-Control': 'public, max-age=31536000, immutable',
-        'ETag': response.ETag || '',
+        ...(response.ETag ? { ETag: response.ETag } : {}),
       },
     })
   } catch (error: any) {
-    console.error('Error serving media file:', error)
-
     if (error?.name === 'NoSuchKey' || error?.$metadata?.httpStatusCode === 404) {
       return new NextResponse('File not found', { status: 404 })
     }
 
+    console.error('Error serving media file:', error)
     return new NextResponse('Internal server error', { status: 500 })
   }
 }
